@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网络安全风险评估计算器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shield-alt"></i> 网络安全风险评估计算器</h1>
+            <p class="description">基于YDT_1730-2024标准的安全风险评估工具，帮助您计算资产风险等级</p>
+        </header>
+        
+        <div class="panels-container">
+            <div class="panel input-panel">
+                <h2 class="panel-title"><i class="fas fa-sliders-h"></i> 输入参数</h2>
+                
+                <div class="input-group">
+                    <label for="bizImportance" class="two-line-label">业务重要性赋值 (B)</label>
+                    <div class="slider-container">
+                        <input type="range" id="bizImportance" min="1" max="5" step="1" value="1">
+                        <div class="value-box" id="bizImportanceValue">1</div>
+                    </div>
+                </div>
+                
+                <div class="asset-importance-container">
+                    <div class="asset-importance-label two-line-label">资产重要性等级赋值 (A)</div>
+                    <div class="asset-importance-row">
+                        <div class="asset-box">
+                            <div class="asset-title">保密性</div>
+                            <input type="number" id="confidentialityInput" class="asset-input" min="1" max="5" value="4">
+                        </div>
+                        <div class="asset-box">
+                            <div class="asset-title">完整性</div>
+                            <input type="number" id="integrityInput" class="asset-input" min="1" max="5" value="4">
+                        </div>
+                        <div class="asset-box">
+                            <div class="asset-title">可用性</div>
+                            <input type="number" id="availabilityInput" class="asset-input" min="1" max="5" value="3">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="threatLikelihood" class="two-line-label">威胁可能性等级赋值 Lt(T)</label>
+                    <div class="slider-container">
+                        <input type="range" id="threatLikelihood" min="1" max="5" step="1" value="4">
+                        <div class="value-box" id="threatLikelihoodValue">4</div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="vulnerabilitySeverity" class="two-line-label">脆弱性严重程度赋值 Iv</label>
+                    <div class="slider-container">
+                        <input type="range" id="vulnerabilitySeverity" min="1" max="5" step="1" value="3">
+                        <div class="value-box" id="vulnerabilitySeverityValue">3</div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="exploitability" class="two-line-label">脆弱性被利用的可能性赋值 Lv(V,C)</label>
+                    <div class="slider-container">
+                        <input type="range" id="exploitability" min="1" max="5" step="1" value="2">
+                        <div class="value-box" id="exploitabilityValue">2</div>
+                    </div>
+                </div>
+                
+                <button id="calculateBtn" class="btn-calculate">
+                    <i class="fas fa-calculator"></i> 计算风险值
+                </button>
+                
+                <div class="info-text">
+                    <i class="fas fa-info-circle"></i> 提示：所有参数取值范围为1-5，数值越大表示风险越高或重要性越大。
+                </div>
+            </div>
+            
+            <div class="panel result-panel">
+                <h2 class="panel-title"><i class="fas fa-chart-line"></i> 风险评估结果</h2>
+                
+                <div class="result-container">
+                    <div class="result-row">
+                        <div class="result-label two-line-label">资产的重要性 Ia(B,A)</div>
+                        <div class="result-value-box" id="assetImportanceResult">-</div>
+                    </div>
+                    
+                    <div class="result-row">
+                        <div class="result-label two-line-label">威胁可能性 Lt(B,T)</div>
+                        <div class="result-value-box" id="threatLikelihoodResult">-</div>
+                    </div>
+                    
+                    <div class="result-row">
+                        <div class="result-label two-line-label">安全事件发生的可能性 L(Lt,Lv)</div>
+                        <div class="result-value-box" id="incidentLikelihoodResult">-</div>
+                    </div>
+                    
+                    <div class="result-row">
+                        <div class="result-label two-line-label">安全事件造成的损失 F(Ia,Iv)</div>
+                        <div class="result-value-box" id="incidentLossResult">-</div>
+                    </div>
+                    
+                    <div class="result-row">
+                        <div class="result-label two-line-label">资产风险值 R(L,F)</div>
+                        <div class="result-value-box" id="riskValueResult">-</div>
+                    </div>
+                    
+                    <div class="risk-level-container">
+                        <div class="risk-level-label">资产风险等级</div>
+                        <div class="risk-level" id="riskLevelBadge">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="calculation-steps">
+            <h2 class="steps-title"><i class="fas fa-list-ol"></i> 计算步骤说明</h2>
+            
+            <div class="step">
+                <div class="step-title">1. 资产的重要性计算</div>
+                <p>根据业务重要性(B)和资产重要性等级(A)计算资产的重要性Ia(B,A)</p>
+                <p class="step-formula" id="step1Formula">Ia(B,A) = ROUND(SQRT(IMLOG2((1/3*2^C6)+(1/3*2^D6)+(1/3*2^E6))*C3),0)</p>
+            </div>
+            
+            <div class="step">
+                <div class="step-title">2. 威胁可能性计算</div>
+                <p>根据业务重要性(B)和威胁可能性等级(T)计算威胁可能性Lt(B,T)</p>
+                <p class="step-formula" id="step2Formula">Lt(B,T) = ROUND(SQRT(C3*C8),0)</p>
+            </div>
+            
+            <div class="step">
+                <div class="step-title">3. 安全事件发生的可能性计算</div>
+                <p>根据威胁可能性(Lt)和脆弱性被利用的可能性(Lv)计算安全事件发生的可能性L(Lt,Lv)</p>
+                <p class="step-formula" id="step3Formula">L(Lt(B,T),Lv(V,C)) = ROUND(SQRT(C16*C12),0)</p>
+            </div>
+            
+            <div class="step">
+                <div class="step-title">4. 安全事件造成的损失计算</div>
+                <p>根据资产重要性(Ia)和脆弱性严重程度(Iv)计算安全事件造成的损失F(Ia,Iv)</p>
+                <p class="step-formula" id="step4Formula">F(Ia,Iv) = ROUND(SQRT(C14*C10),0)</p>
+            </div>
+            
+            <div class="step">
+                <div class="step-title">5. 资产风险值计算</div>
+                <p>根据安全事件发生的可能性(L)和安全事件造成的损失(F)计算资产风险值R(L,F)</p>
+                <p class="step-formula" id="step5Formula">R(L,F) = ROUND(SQRT(C18*C20),0)</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2024 网络安全风险评估工具 | 基于YDT_1730-2024标准</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
